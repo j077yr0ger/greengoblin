@@ -1,0 +1,283 @@
+---# yaml-frontmatter
+name: hermes-custom-skin
+description: Systematic workflow for creating and activating custom Hermes CLI skins
+category: ui
+scope:
+  platform: cli
+  visibility: private
+triggers:
+  - type: command
+    pattern: "^!skill"
+---
+
+## Description
+Systematic workflow for creating custom Hermes CLI skins using the skin engine. Skins are YAML configuration files that customize the CLI's visual appearance (colors, branding, spinner, tool prefix, etc.).
+
+## When to Use
+When the user wants to create a custom terminal UI skin for Hermes CLI with specific color schemes, branding, or visual preferences.
+
+## Workflow
+1. **Determine skin name** → Lowercase, hyphen-friendly name (e.g., "goblin", "dark-mode", "neon")
+2. **Create YAML config directly in skins dir** → `~/.hermes/skins/<name>.yaml` (file in skins root, NOT subdirectory!)
+3. **Define color palette** → Use hex colors for Rich markup
+4. **Customize branding** → Agent name, welcome message, spinner faces
+5. **Update config.yaml** → Set `display.skin: <name>` to activate
+6. **Validate YAML** → `python -c "import yaml; yaml.safe_load(open('...'))"`
+7. **Test activation** → Launch CLI and check `/skin` command
+8. **Verify appearance** → Inspect banner, prompts, response box, branding
+
+## Key Discovery: File Location Matters
+After initial creation, the skin wasn't appearing in the list. Investigation revealed:
+- **Correct**: `~/.hermes/skins/goblin.yaml` (file directly in skins directory)
+- **Wrong**: `~/.hermes/skins/goblin/goblin.yaml` (file in subdirectory)
+- **Reason**: Skin engine uses `list(Path.home() / '.hermes' / 'skins').glob('*.yaml')` which only finds files in the skins root
+- **Solution**: Create `<name>.yaml` directly in `~/.hermes/skins/`, not in a subdirectory
+
+## Color Palette Guidelines
+All colors use hex format for Rich markup. Common patterns:
+- **Primary**: Main accent color (e.g., #0F0, #FF0000, #0000FF)
+- **Secondary**: Supporting colors (shadows, muted text)
+- **UI elements**: Borders, backgrounds, labels
+- **Status indicators**: Good/warn/bad/critical states
+
+Example structure:
+```yaml
+name: myskin
+description: Custom skin description
+colors:
+  banner_border: "#PRIMARY"
+  banner_title: "#PRIMARY"
+  banner_accent: "#ACCENT"
+  banner_dim: "#DARKER"
+  banner_text: "#LIGHT"
+  ui_accent: "#ACCENT"
+  ui_label: "#DARKER"
+  ui_ok: "#LIGHT"
+  ui_error: "#RED"
+  ui_warn: "#ORANGE"
+  prompt: "#PRIMARY"
+  input_rule: "#DARKER"
+  response_border: "#ACCENT"
+  status_bar_bg: "#BACKGROUND"
+  status_bar_text: "#LIGHT"
+  status_bar_strong: "#ACCENT"
+  status_bar_dim: "#DARKER"
+  status_bar_good: "#GOOD"
+  status_bar_warn: "#WARN"
+  status_bar_bad: "#BAD"
+  status_bar_critical: "#CRITICAL"
+  session_label: "#DARKER"
+  session_border: "#DARKER"
+spinner:
+  waiting_faces: ["(⚔)", "(⛨)"]
+  thinking_faces: ["(⌁)", "(<>)"]
+  thinking_verbs: ["forging", "plotting"]
+  wings: [["⟪⚔", "⚔⟫"], ["⟪▲", "▲⟫"]]
+branding:
+  agent_name: "MySkin Agent"
+  welcome: "Welcome to MySkin!"
+  goodbye: "Farewell!"
+  response_label: " ⚔ MySkin "
+  prompt_symbol: "⚔"
+  help_header: "(⚔)? Commands"
+tool_prefix: "╎"
+tool_emojis:
+  terminal: "⚔"
+  web_search: "🔮"
+```
+
+## UI Element Specifications
+Based on `skin_engine.py` schema:
+
+### Required Fields
+- `name`: Unique skin identifier (lowercase, hyphens allowed)
+- `description`: Short description for skin listing
+
+### Colors Section
+- `banner_*`: Banner panel colors (border, title, accent, dim, text)
+- `ui_*`: General UI colors (accent, label, ok, error, warn, prompt)
+- `input_rule`: Input area horizontal rule
+- `response_border`: Response box border (ANSI)
+- `status_bar_*`: Status bar colors (bg, text, strong, dim, good, warn, bad, critical)
+- `session_*`: Session display colors (label, border)
+
+### Spinner Section
+- `waiting_faces`: Faces shown during API calls (list of strings)
+- `thinking_faces`: Faces shown during reasoning (list of strings)
+- `thinking_verbs`: Verbs for spinner messages (list of strings)
+- `wings`: Optional spinner decorations (list of [left, right] pairs)
+
+### Branding Section
+- `agent_name`: Banner title, status display
+- `welcome`: CLI startup message
+- `goodbye`: CLI exit message
+- `response_label`: Response box header
+- `prompt_symbol`: Input prompt symbol
+- `help_header`: Help command header
+
+### Tool Prefix
+- `tool_prefix`: Character for tool output lines (default: "┊")
+
+### Tool Emojis
+- `tool_emojis`: Per-tool emoji overrides (default uses registry)
+
+## Common Pitfalls
+- **Inline comments**: YAML doesn't allow `# text` after values on same line (e.g., `name: goblin # goblin` fails)
+  - **Fix**: Move comments to separate lines or before values
+- **Wrong file location**: File must be `~/.hermes/skins/<name>.yaml` (root level), not in subdirectory
+- **Missing activation**: Must update `~/.hermes/config.yaml` with `skin: <name>`
+- **Import order issues**: When testing via Python, ensure proper path setup:
+  ```python
+  import sys
+  sys.path.insert(0, '/home/percy/.hermes/hermes-agent/venv/lib/python3.14/site-packages')
+  from hermes_cli.skin_engine import list_skins
+  ```
+- **Python path**: Some Python versions may need explicit path to `yaml` module
+- **Syntax errors**: YAML indentation must be consistent (2 spaces), no tabs
+
+## Pitfalls
+- **Wrong file format**: Must be `.yaml`, not just `.md`
+- **Missing activation**: Don't forget to update `~/.hermes/config.yaml`
+- **Color clashes**: Test combinations before finalizing
+- **Case sensitivity**: Skin names are case-sensitive in YAML
+- **Path issues**: Must be in `~/.hermes/skins/` directory
+- **Syntax errors**: YAML indentation must be consistent (2 spaces)
+
+## Verification
+1. **Check file location**: `ls ~/.hermes/skins/<name>.yaml`
+2. **Validate YAML syntax**: `python -c "import yaml; yaml.safe_load(open('...'))"`
+3. **Test activation**: Launch CLI and check `/skin` command
+4. **Verify colors**: Inspect banner, prompts, and response box
+5. **Check branding**: Confirm agent name and welcome message
+6. **Debug issues**: Use `list_skins()` to check if skin appears in list
+
+## Example Usage
+```bash
+# Create goblin skin
+mkdir ~/.hermes/skins/goblin
+cat > ~/.hermes/skins/goblin/goblin.yaml << 'EOF'
+# See above example for full YAML structure
+name: goblin
+description: Dark goblin-themed skin
+colors:
+  banner_border: "#00FF00"
+  banner_title: "#00FF00"
+  # ... etc
+EOF
+
+# Activate in config.yaml
+# Edit ~/.hermes/config.yaml and set:
+#   skin: goblin
+
+# Test
+hermes
+```
+
+## Sources
+- Template: `~/.hermes/hermes-agent/hermes_cli/skin_engine.py`
+- Location: `~/.hermes/skins/<name>.yaml`
+- Activation: `~/.hermes/config.yaml` (`display.skin` key)
+
+## Related Skills
+- `cached-skill-query`: Query skin metadata
+- `hermes-update-align`: Apply skin updates
+- `skill-view`: View other skin configurations
+- `loaded-skin-config`: Inspect active skin
+
+## Publishing to Community Hub
+
+### Repository Structure
+The Hermes skins community repository follows this structure:
+```
+~/global/hermes-skins/
+├── .gitignore
+├── CONTRIBUTING.md
+├── LICENSE
+├── README.md
+├── SCHEMA.md
+├── requirements.txt
+├── generate_screenshots.py
+├── skins/
+│   └── <name>.yaml
+└── screenshots/
+    └── <name>.png
+```
+
+### Publishing Workflow
+1. **Create repository** → Copy `template.yaml` to `skins/<name>.yaml` in a new or existing repo
+2. **Validate YAML** → Run `python3 validate_skins.py` to check against schema
+3. **Generate screenshot** → `pip install -r requirements.txt` then `python3 generate_screenshots.py`
+4. **Update documentation** → Add entry to README.md Custom section
+5. **Copy to persistent storage** → `mkdir -p ~/global/hermes-skins && cp -r skins/* ~/global/hermes-skins/skins/`
+6. **Create PR** → Submit pull request against `main` branch
+
+### Key Discovery: Repository Location Matters
+After initial creation, discovered the skin repository must be:
+- **Correct**: `~/global/hermes-skins/` or `~/hermes-skins/` (persistent storage)
+- **Mounted**: `/opt/data/hermes-skins/` (for Docker container access via `~/.hermes` mount)
+- **Reason**: Hermes loads skins from `~/.hermes/skins/` which is mounted from host `~/.hermes`
+- **Solution**: Create persistent copy in `~/global/hermes-skins/` which survives container restarts
+
+### Repository Files Required
+- **README.md**: Documentation with skin description and quick start
+- **CONTRIBUTING.md**: Guidelines for contributors
+- **LICENSE**: MIT license recommended
+- **SCHEMA.md**: Complete reference for all configurable keys
+- **requirements.txt**: Dependencies for screenshot generation
+- **skins/<name>.yaml**: The actual skin file
+- **screenshots/<name>.png**: Screenshot for PR (optional but recommended)
+
+### Validation Commands
+```bash
+# Validate YAML syntax
+python3 -c "import yaml; yaml.safe_load(open('skins/goblin.yaml'))"
+
+# Validate against schema
+python3 validate_skins.py
+
+# Check file location
+ls -la ~/global/hermes-skins/skins/goblin.yaml
+
+# Copy to active skins directory
+cp ~/global/hermes-skins/skins/goblin.yaml ~/.hermes/skins/goblin.yaml
+
+# Test activation
+hermes
+/skin goblin
+```
+
+## Example Usage
+```bash
+# Create repository structure
+mkdir -p ~/global/hermes-skins/skins
+mkdir -p ~/global/hermes-skins/screenshots
+
+# Copy template
+curl -s https://raw.githubusercontent.com/joeynyc/hermes-skins/main/template.yaml \
+  > ~/global/hermes-skins/skins/template.yaml
+
+# Customize and rename
+cp ~/global/hermes-skins/skins/template.yaml ~/global/hermes-skins/skins/goblin.yaml
+# Edit: change name to "goblin", update colors, branding, etc.
+
+# Copy to active skins
+cp ~/global/hermes-skins/skins/goblin.yaml ~/.hermes/skins/goblin.yaml
+
+# Test
+hermes
+```
+
+## Sources
+- Template: `~/.hermes/hermes-agent/hermes_cli/skin_engine.py`
+- Repository: `https://github.com/joeynyc/hermes-skins`
+- Location: `~/.hermes/skins/<name>.yaml` (active), `~/global/hermes-skins/` (persistent)
+- Activation: `~/.hermes/config.yaml` (`display.skin` key)
+
+## Related Skills
+- `cached-skill-query`: Query skin metadata
+- `hermes-update-align`: Apply skin updates
+- `skill-view`: View other skin configurations
+- `loaded-skin-config`: Inspect active skin
+
+---
+*Systematic workflow for creating, customizing, and publishing custom Hermes CLI skins.*
