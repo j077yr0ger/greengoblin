@@ -1,6 +1,6 @@
 # Goblin - Custom Skin for Hermes
 
-A dark, goblin-themed skin for the Hermes CLI interface from NousResearch/HermesAgent, featuring green accents and goblin-inspired branding.
+A dark, goblin-themed skin for the Hermes CLI interface from github.com/NousResearch/HermesAgent, featuring green accents and goblin-inspired branding.
 
 ## Installation
 
