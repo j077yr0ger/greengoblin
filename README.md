@@ -31,7 +31,7 @@ A dark, goblin-themed skin for the Hermes CLI interface from NousResearch/Hermes
 ## Resources
 
 - **Hermes Agent:** [NousResearch/HermesAgent](https://github.com/NousResearch/HermesAgent)
-- **Skin Engine:** Built on Hermes' [skin_engine.py](https://github.com/NousResearch/HermesAgent/blob/main/hermes_cli/skin_engine.py)
+- **Skin Engine:** Built on Hermes' [`skin_engine.py`](https://github.com/NousResearch/HermesAgent/blob/main/hermes_cli/skin_engine.py)
 
 ## License
 
