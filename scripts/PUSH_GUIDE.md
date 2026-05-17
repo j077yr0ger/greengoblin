@@ -6,8 +6,8 @@ Your repository is ready with all files committed:
 
 - **Repository:** `https://github.com/j077yr0ger/greengoblin`
 - **Branch:** `master`
-- **Latest Commit:** Add push.sh helper script
-- **Files Committed:** 7 files including the Goblin skin
+- **Latest Commit:** Add comprehensive PUSH_GUIDE.md
+- **Files Committed:** 8 files including the Goblin skin
 
 ## Authentication Required
 
@@ -19,16 +19,17 @@ GitHub now requires a **Personal Access Token (PAT)** instead of a password for 
 2. Click **"Generate new token (classic)"**
 3. **Name:** `Hermes Skins` (or any descriptive name)
 4. **Expiration:** Choose when it expires (or leave "Never")
-5. **Scopes:** Select at least one of:
-   - `repo` - Full control of private repositories (recommended if you have private repos)
-   - `public_repo` - Access to public repositories (sufficient for `greengoblin`)
+5. **Scopes:** Select **ALL THREE** of:
+   - `repo` - Full control of private repositories (recommended)
+   - `public_repo` - Access to public repositories
    - `write:repo_contents` - To push changes to repository contents
-   - `write:repo_status` - To update commit status
 6. Click **"Generate token"**
 7. **Copy the token!** It starts with `ghp_` and looks like:
    ```
    ghp_abc123def456ghi789jkl012mno345pqr678stu901
    ```
+
+**Note:** Your current token (`github_pat_11BHFN75Y0...`) is an OAuth-style token. You may need to create a classic PAT starting with `ghp_` for better compatibility.
 
 ### Step 2: Update Your Askpass Script
 
@@ -47,7 +48,7 @@ username=j077yr0ger
 password=ghp_YOUR_ACTUAL_TOKEN_HERE
 ```
 
-Replace `ghp_YOUR_ACTUAL_TOKEN_HERE` with the actual token you copied.
+Replace `ghp_YOUR_ACTUAL_TOKEN_HERE` with the actual token you copied (the classic PAT starting with `ghp_`).
 
 ### Step 3: Push Your Changes
 
@@ -98,9 +99,9 @@ git remote -v
 ## Common Issues
 
 ### "Invalid username or token"
-- Verify the token starts with `ghp_`
+- Verify the token starts with `ghp_` (classic PAT)
 - Check the token hasn't expired
-- Ensure the token has the correct scopes
+- Ensure the token has the correct scopes (`repo`, `public_repo`, `write:repo_contents`)
 
 ### "Password authentication is not supported"
 - Make sure you're using a PAT (starts with `ghp_`)
@@ -109,6 +110,11 @@ git remote -v
 ### "Could not read Username"
 - Check `~/.git-askpass` has the correct format
 - Ensure the file has executable permissions: `chmod +x ~/.git-askpass`
+
+### "Permission to ... denied" (403 error)
+- Your current token might be an OAuth token (`github_pat_`) instead of a classic PAT (`ghp_`)
+- Create a new classic PAT with full `repo` scope
+- Ensure you're pushing to the correct remote URL
 
 ## Next Steps
 
